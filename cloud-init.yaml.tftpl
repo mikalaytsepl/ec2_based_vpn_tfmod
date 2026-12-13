@@ -1,0 +1,10 @@
+#cloud-config
+ssh_pwauth: false
+users:
+  - default
+  - name: mikalayadm
+    groups: sudo
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    ssh_authorized_keys:
+      - ${ec2pubkey}

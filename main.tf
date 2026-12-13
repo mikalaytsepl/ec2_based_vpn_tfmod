@@ -94,18 +94,26 @@ resource "aws_route_table_association" "vpn_public_subnet" {
   route_table_id = aws_route_table.vpn_public_rt.id
 }
 
-
-
+# getting public key to add into the known_hosts for me to be able to ssh into the thing
+data "aws_ssm_parameter" "ec2pubkey_parameter" {
+  name = "ec2pubkey"
+}
 
 resource "aws_instance" "vpn_ec2_intance" {
-  ami           = "ami-0aacbf72109c53c0c"
-  instance_type = "t3.micro"
+  ami           = "ami-0b75f821522bcff85" # Debian 13 AMI
+  instance_type = "t3.micro"              # we'll see if it will be actually able to handle this thing
 
   associate_public_ip_address = false # we'll connect EIP
 
   # apparently you can attach stuff directly to the ec2 in tf
   subnet_id              = aws_subnet.vpn-sub.id
   vpc_security_group_ids = [aws_security_group.vpn_instance_ruleset.id]
+
+  # cloud init config from the separate file with injection of the public key i'm pulling
+  user_data = templatefile("${cloud-init.yaml.tftpl}", {
+    ec2pubkey = data.aws_ssm_parameter.ec2pubkey_parameter.value
+  })
+  user_data_replace_on_change = false
 
   tags = var.standard_ec2vpn_tag_bundle
 }
