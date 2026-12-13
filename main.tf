@@ -110,7 +110,7 @@ resource "aws_instance" "vpn_ec2_intance" {
   vpc_security_group_ids = [aws_security_group.vpn_instance_ruleset.id]
 
   # cloud init config from the separate file with injection of the public key i'm pulling
-  user_data = templatefile("${cloud-init.yaml.tftpl}", {
+  user_data = templatefile("${path.module}/cloud-init.yaml.tftpl", {
     ec2pubkey = data.aws_ssm_parameter.ec2pubkey_parameter.value
   })
   user_data_replace_on_change = false
